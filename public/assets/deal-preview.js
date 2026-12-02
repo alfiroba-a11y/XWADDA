@@ -142,7 +142,7 @@
         const brand=brands[key]; if (!url || !brand) continue;
         const link=document.createElement('a'); link.href=url; link.target='_blank'; link.rel='noopener noreferrer'; link.setAttribute('aria-label',brand.name); link.title=brand.name;
         const icon=document.createElement('span'); icon.className='social-brand-icon'; icon.dataset.brand=key; icon.style.setProperty('--brand-color',brand.color); icon.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+brand.svg+'</svg>';
-        const label=document.createElement('span'); label.className='social-brand-label'; label.textContent=brand.name; link.append(icon,label); nav.append(link);
+        link.append(icon); nav.append(link);
       }
     } catch { /* Social links are optional. */ }
   }
