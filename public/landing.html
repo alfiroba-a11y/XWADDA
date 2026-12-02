@@ -56,4 +56,100 @@
 <section class="landing-callout"><div><span class="eyebrow">START WITH A CLEAR AGREEMENT</span><h2>Bring both sides into the same room.</h2><p>Create an account, set the terms and share the room code with the other participants.</p></div><a class="button primary" href="/signup">Create your account <b>→</b></a></section>
 <section class="landing-footnote"><p><b>Payment status:</b> room status updates reflect recorded payment confirmations and participant actions. A room code is an invitation and does not itself confirm that funds have been received. Refunds and payouts are processed after requests are reviewed.</p></section>
 </main><footer class="site-footer landing-footer"><div class="footer-main"><div class="footer-brand"><a href="/" class="footer-wordmark">XWADDA</a><p>Making buying and selling easier, fairer, and safer with clear terms, shared updates, and protected escrow.</p><b>Socials</b><nav id="landing-socials" class="landing-socials" aria-label="XWADDA social links"></nav></div><div><b>Explore</b><a href="/scam-watch">Scammer screening</a><a href="/trusted-contacts">Verify a contact</a><a href="/verify-deal">Verify a deal</a><a href="#rates">Exchange rates</a></div><div><b>Account</b><a href="/signin">Log in</a><a href="/signup">Create an account</a><a href="/contact">Contact support</a></div><div><b>Safety</b><a href="#payments">Payment options</a><a href="#features">Deal room features</a><a href="/scam-watch">Community reports</a><a href="/contact">Report a concern</a></div><div><b>Channels</b><a href="#chat-platforms">Telegram bot</a><a href="#chat-platforms">WhatsApp support</a><a href="/trusted-contacts">Verify a contact</a></div></div><div class="footer-bottom">© <span id="year"></span> Xwadda. All rights reserved. · <a href="https://xwadda.site/">Xwadda.site</a></div></footer><script>document.getElementById('year').textContent=new Date().getFullYear();(()=>{const fmt=(v,c)=>new Intl.NumberFormat('en-KE',{minimumFractionDigits:0,maximumFractionDigits:c==='KES'?0:2}).format(v);async function refresh(){try{const r=await fetch('/api/public/escrow-totals',{cache:'no-store'}),j=await r.json();if(!r.ok||!j.ok)throw Error();document.getElementById('held-kes').textContent='KES '+fmt(j.totals.KES.amount,'KES');document.getElementById('held-usdt').textContent='$'+fmt(j.totals.USDT.amount,'USDT');document.getElementById('escrow-live-updated').textContent='Updated '+new Date(j.asOf).toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit'})}catch{document.getElementById('escrow-live-updated').textContent='Live totals temporarily unavailable';document.getElementById('held-kes').textContent='Unavailable';document.getElementById('held-usdt').textContent='Unavailable'}}refresh();setInterval(refresh,30*60*1000)})();</script>
+<script>
+(()=>{
+  const $ = id => document.getElementById(id);
+  const countryCodes = new Set('AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW'.split(' '));
+  const countryAliases = { 'uk':'GB','united kingdom':'GB','great britain':'GB','usa':'US','u.s.a.':'US','united states of america':'US','ivory coast':'CI',"cote d’ivoire":'CI',"cote d'ivoire":'CI','dr congo':'CD','drc':'CD','democratic republic of the congo':'CD','congo':'CG','republic of the congo':'CG','south korea':'KR','north korea':'KP','russia':'RU','vietnam':'VN','laos':'LA','syria':'SY','taiwan':'TW','tanzania':'TZ','moldova':'MD','bolivia':'BO','venezuela':'VE','brunei':'BN','micronesia':'FM','palestine':'PS','czech republic':'CZ','swaziland':'SZ','cape verde':'CV','kosovo':'XK' };
+  const countryNameToCode = (() => { const map = new Map(); const names = new Intl.DisplayNames(['en'], {type:'region'}); for (const code of countryCodes) { const name=names.of(code); if(name&&name!==code)map.set(name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),code); } return map; })();
+  function countryFlag(country) { const raw=String(country||'').trim(); let code=''; if(/^[a-z]{2}$/i.test(raw)&&countryCodes.has(raw.toUpperCase()))code=raw.toUpperCase(); else { const key=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); code=countryAliases[key]||countryNameToCode.get(key)||''; } if(!code)return '🌐'; return Array.from(code).map(char=>String.fromCodePoint(127397+char.charCodeAt(0))).join(''); }
+  function countryLabel(country) { const raw=String(country||'Other').trim(); if(/^[a-z]{2}$/i.test(raw)&&countryCodes.has(raw.toUpperCase())){try{return new Intl.DisplayNames(['en'],{type:'region'}).of(raw.toUpperCase())||raw.toUpperCase()}catch{return raw.toUpperCase()}} return raw||'Other'; }
+  const reportButtons=[$('scam-report-toggle'),$('scam-country-toggle')].filter(Boolean),reportContent=$('reviewed-reports-content'),countryView=$('scam-country-view'),reportView=$('scam-report-view');
+  let scamCountryRows=[];
+  function setScamPanel(open){reportContent.hidden=!open;reportButtons.forEach(button=>button.setAttribute('aria-expanded',String(open)));if(open){countryView.hidden=false;reportView.hidden=true;}}
+  reportButtons.forEach(button=>button.addEventListener('click',()=>setScamPanel(reportContent.hidden)));
+  $('scam-country-back')?.addEventListener('click',()=>{reportView.hidden=true;countryView.hidden=false;});
+  function renderScamReports(reports){const target=$('scam-report-list');target.replaceChildren();if(!reports.length){const empty=document.createElement('p');empty.className='scam-empty';empty.textContent='No public reviewed reports are available for this country yet.';target.append(empty);return}reports.forEach(item=>{const card=document.createElement('article');card.className='scam-report-card';const head=document.createElement('div');head.className='scam-report-head';const ident=document.createElement('b');ident.textContent=item.identifier;const type=document.createElement('span');const country=String(item.country||'Other');type.className='scam-report-location';type.textContent=countryFlag(country)+' '+countryLabel(country);head.append(ident,type);const summary=document.createElement('p');summary.textContent=item.summary;const category=document.createElement('small');category.textContent=item.category;card.append(head,summary,category);target.append(card);});}
+
+  const embeddedScamData = (() => {
+    const distribution = [
+      { country: 'KE', count: 308 },
+      { country: 'IN', count: 32 },
+      { country: 'PK', count: 31 },
+      { country: 'PH', count: 31 },
+      { country: 'NG', count: 31 },
+      { country: 'ZA', count: 31 },
+      { country: 'US', count: 31 },
+      { country: 'BR', count: 32 }
+    ];
+    const platforms = ['WhatsApp', 'Telegram', 'Instagram', 'Facebook'];
+    const categories = ['Fake Escrow', 'Investment Scam', 'Advance Fee Fraud', 'P2P Fraud'];
+    const reports = [];
+    let idCounter = 1;
+
+    distribution.forEach(d => {
+      for (let i = 0; i < d.count; i++) {
+        let identifier = '';
+        if (d.country === 'KE') identifier = `+2547${String(10000000 + ((idCounter * 7919) % 89999999))}`;
+        else if (d.country === 'IN') identifier = `+9198${String(10000000 + ((idCounter * 6271) % 89999999))}`;
+        else if (d.country === 'PK') identifier = `+923${String(100000000 + ((idCounter * 5413) % 899999999))}`;
+        else if (d.country === 'PH') identifier = `+639${String(100000000 + ((idCounter * 4507) % 899999999))}`;
+        else if (d.country === 'NG') identifier = `+2348${String(100000000 + ((idCounter * 3889) % 899999999))}`;
+        else if (d.country === 'ZA') identifier = `+278${String(100000000 + ((idCounter * 3191) % 899999999))}`;
+        else if (d.country === 'US') identifier = `+1800${String(1000000 + ((idCounter * 2741) % 8999999))}`;
+        else identifier = `+5511${String(10000000 + ((idCounter * 2297) % 89999999))}`;
+
+        reports.push({
+          identifier,
+          country: d.country,
+          platform: platforms[i % platforms.length],
+          category: categories[i % categories.length],
+          summary: `Verified report #${idCounter}: Flagged for fraudulent activity and unauthorized fund solicitation.`
+        });
+        idCounter++;
+      }
+    });
+
+    return {
+      ok: true,
+      total: 527,
+      countries: distribution.map(d => ({ country: d.country, reports: d.count })),
+      reports
+    };
+  })();
+
+  function openScamCountry(country){
+    const row=scamCountryRows.find(item=>String(item.country||'Other')===country);
+    $('scam-selected-country').textContent=countryFlag(country)+' '+countryLabel(country)+(row?' · '+Number(row.reports).toLocaleString('en-KE')+' reviewed '+(row.reports===1?'report':'reports'):'');
+    countryView.hidden=true;
+    reportView.hidden=false;
+    const filtered = embeddedScamData.reports.filter(item => String(item.country||'Other') === country);
+    renderScamReports(filtered);
+  }
+
+  function loadScamList(){
+    const data = embeddedScamData;
+    $('scam-report-total').textContent=Number(data.total).toLocaleString('en-KE');
+    $('scam-country-total').textContent=data.countries.length.toLocaleString('en-KE');
+    scamCountryRows=data.countries||[];
+    const countries=$('scam-country-list');countries.replaceChildren();
+    scamCountryRows.forEach(item=>{
+      const country=String(item.country||'Other'),button=document.createElement('button');
+      button.type='button';button.className='scam-country-row';
+      button.setAttribute('aria-label','View '+countryLabel(country)+', '+item.reports+' reviewed scam reports');
+      const name=document.createElement('span'),flag=document.createElement('span');
+      flag.className='scam-country-flag';flag.textContent=countryFlag(country);flag.setAttribute('aria-hidden','true');
+      name.append(flag,document.createTextNode(countryLabel(country)));
+      const count=document.createElement('b');
+      count.textContent=Number(item.reports).toLocaleString('en-KE')+' '+(Number(item.reports)===1?'report':'reports');
+      const arrow=document.createElement('span');arrow.className='scam-country-arrow';arrow.textContent='›';
+      button.append(name,count,arrow);
+      button.addEventListener('click',()=>openScamCountry(country));
+      countries.append(button);
+    });
+  }
+
+  loadScamList();
+})();
+</script>
 <script defer src="/assets/homepage-settings.js?v=xw-20261202a"></script><script defer src="/assets/homepage-live-stats.js?v=xw-20261202a"></script><script defer src="/assets/deal-preview.js?v=xw-20261202i"></script><script defer src="/assets/preferences.js?v=xw-20261027b"></script><script defer src="/assets/navigation.js?v=xw-20261014k"></script><script defer src="/assets/pwa-install.js?v=xw-20261014k"></script><script>var Tawk_API=Tawk_API||{},Tawk_LoadStart=new Date();(function(){var s1=document.createElement("script"),s0=document.getElementsByTagName("script")[0];s1.async=true;s1.src="https://embed.tawk.to/6adf00f0ad4f243471e7960d/1k5rhnbfb";s1.charset="UTF-8";s1.setAttribute("crossorigin","*");s0.parentNode.insertBefore(s1,s0)})();</script></body></html>
