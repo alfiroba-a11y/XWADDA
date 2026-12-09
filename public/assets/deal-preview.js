@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   let currencyData = null;
   let usdtKes = null;
-  let quoteLabel = '';
+  let ratesUpdatedAt = null;
 
   function formatMoney(value, code) {
     const digits = ['JPY','KRW','VND','CLP','XAF','XOF','ISK'].includes(code) ? 0 : 2;
@@ -15,10 +15,11 @@
     const from = $('converter-from').value.trim().toUpperCase();
     const to = $('converter-to').value.trim().toUpperCase();
     if (!currencyData) { $('converter-result').textContent = 'Loading current reference rates…'; return; }
+    if (amount <= 0) { $('converter-result').textContent = 'Enter an amount to convert.'; $('converter-source').textContent = ratesUpdatedAt ? 'Updated ' + ratesUpdatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''; return; }
     const fromRate = Number(currencyData.rates[from]), toRate = Number(currencyData.rates[to]);
     if (!fromRate || !toRate) { $('converter-result').textContent = 'Choose a supported currency from the list.'; return; }
     $('converter-result').textContent = formatMoney((amount / fromRate) * toRate, to);
-    $('converter-source').textContent = quoteLabel + ' · Rates are reference estimates and may differ from transaction prices.';
+    $('converter-source').textContent = ratesUpdatedAt ? 'Updated ' + ratesUpdatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
   }
 
   function countryFlag(code) { if (!code || code === 'ZZ') return '🌐'; return Array.from(code.toUpperCase()).map(char => String.fromCodePoint(127397 + char.charCodeAt(0))).join(''); }
@@ -51,6 +52,7 @@
       ]);
       if (!currenciesResponse.ok) throw new Error(currenciesResponse.error);
       currencyData = currenciesResponse;
+      ratesUpdatedAt = new Date();
       const mid = usdtResponse?.ok ? Number(usdtResponse.mid) : null;
       if (mid > 0 && currencyData.rates.KES > 0) {
         currencyData.rates.USDT = mid / currencyData.rates.KES;
@@ -62,7 +64,6 @@
       datalist.replaceChildren(...currencyData.currencies.map(item => {
         const option = document.createElement('option'); option.value = item.code; option.label = countryFlag(item.countryCode)+' '+(item.countryName||'')+' · '+item.name; return option;
       }));
-      quoteLabel = (currencyData.source || 'Global currency reference') + (currencyData.asOf ? ' · Updated ' + currencyData.asOf : '') + (usdtKes ? ' · USDT/KES ' + usdtKes.toFixed(2) + (currencyData.marketAsOf ? ' (' + currencyData.marketAsOf + ')' : '') : '');
       updateConverter();
       renderSearchResults();
     } catch (error) {
