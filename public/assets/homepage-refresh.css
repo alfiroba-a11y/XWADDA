@@ -114,3 +114,9 @@ body.landing-body .landing-tools-card .fee-tool-result{border-color:#a7f3d0!impo
 body.landing-body .landing-tools-card .tool-note{min-height:18px;color:#64748b!important;font-size:12px!important}
 body.landing-body .landing-tools-card .currency-search-toggle{margin:2px 0 14px;border-color:#bfdbfe!important;background:#eff6ff!important;color:#1d4ed8!important}
 @media(max-width:760px){body.landing-body .landing-tools-card .converter-fields,body.landing-body .landing-tools-card #fees .fee-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:11px!important}body.landing-body .landing-tools-card .converter-fields label:first-child{grid-column:1/-1!important}body.landing-body .landing-tools-card #fees .fee-fields label:first-child{grid-column:1/-1!important}}
+/* Remove inherited tilt/perspective and keep every calculator edge and field square. */
+body.landing-body .rate-intro,body.landing-body .landing-hero,body.landing-body .landing-hero>.hero-visual,body.landing-body #landing-tools,body.landing-body .landing-tools-card,body.landing-body .landing-tool{transform:none!important;rotate:none!important;perspective:none!important;}
+body.landing-body .landing-tools-card{box-sizing:border-box!important;clip-path:none!important;}
+body.landing-body .landing-tools-card .converter-fields{width:100%!important;}
+body.landing-body .landing-tools-card .converter-fields input,body.landing-body .landing-tools-card .converter-fields select{height:48px!important;max-width:100%!important;}
+body.landing-body .landing-tools-card .tool-result{box-sizing:border-box!important;width:100%!important;min-height:48px!important;}
