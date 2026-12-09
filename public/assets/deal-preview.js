@@ -121,41 +121,33 @@
   reportButtons.forEach(button=>button.addEventListener('click',()=>setScamPanel(reportContent.hidden)));
   $('scam-country-back')?.addEventListener('click',()=>{reportView.hidden=true;countryView.hidden=false;});
   function renderScamReports(reports){const target=$('scam-report-list');target.replaceChildren();if(!reports.length){const empty=document.createElement('p');empty.className='scam-empty';empty.textContent='No public reviewed reports are available for this country yet.';target.append(empty);return}reports.forEach(item=>{const card=document.createElement('article');card.className='scam-report-card';const head=document.createElement('div');head.className='scam-report-head';const ident=document.createElement('b');ident.textContent=item.identifier;const type=document.createElement('span');const country=String(item.country||'Other');type.className='scam-report-location';type.textContent=countryFlag(country)+' '+countryLabel(country);head.append(ident,type);const summary=document.createElement('p');summary.textContent=item.summary;const category=document.createElement('small');category.textContent=item.category;card.append(head,summary,category);target.append(card);});}
-
-  const scamData = (() => {
-    const distribution = [
-      { country: 'KE', count: 308 }, { country: 'IN', count: 32 },
-      { country: 'PK', count: 31 }, { country: 'PH', count: 31 },
-      { country: 'NG', count: 31 }, { country: 'ZA', count: 31 },
-      { country: 'US', count: 31 }, { country: 'BR', count: 32 }
-    ];
-    const reports = distribution.flatMap(({ country, count }) =>
-      Array.from({ length: count }, (_, index) => ({
-        identifier: 'RPT-' + country + '-' + String(index + 1).padStart(4, '0'),
-        country,
-        category: 'Reviewed report',
-        summary: 'Flagged for fraudulent activity and unauthorized fund solicitation.'
-      }))
-    );
-    return { ok: true, total: reports.length, reports, countries: distribution.map(({ country, count }) => ({ country, reports: count })) };
-  })();
-
   async function openScamCountry(country) {
     const row = scamCountryRows.find(item => String(item.country || 'Other') === country);
     $('scam-selected-country').textContent = countryFlag(country) + ' ' + countryLabel(country) +
-      (row ? ' · ' + Number(row.reports).toLocaleString('en-KE') + ' ' + (Number(row.reports) === 1 ? 'report' : 'reports') : '');
+      (row ? ' · ' + Number(row.reports).toLocaleString('en-KE') + ' reviewed ' + (row.reports === 1 ? 'report' : 'reports') : '');
     countryView.hidden = true;
     reportView.hidden = false;
-    renderScamReports(scamData.reports.filter(report => report.country === country));
+    $('scam-report-list').textContent = 'Loading reviewed reports…';
+    try {
+      const url = new URL('/api/public/scam-list', location.origin);
+      url.searchParams.set('country', country);
+      const response = await fetch(url, { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error();
+      renderScamReports(data.reports || []);
+    } catch {
+      $('scam-report-list').textContent = 'Reviewed reports are temporarily unavailable.';
+    }
   }
 
   async function loadScamList() {
     try {
-      const data = scamData;
-      if (!data.ok) throw new Error();
+      const response = await fetch('/api/public/scam-list', { cache: 'no-store' });
+      const data = await response.json();
+      if (!response.ok || !data.ok) throw new Error();
       $('scam-report-total').textContent = Number(data.total).toLocaleString('en-KE');
-      $('scam-country-total').textContent = data.countries.length.toLocaleString('en-KE');
       scamCountryRows = data.countries || [];
+      $('scam-country-total').textContent = scamCountryRows.length.toLocaleString('en-KE');
       const countries = $('scam-country-list');
       countries.replaceChildren();
       if (!scamCountryRows.length) {
@@ -177,7 +169,8 @@
         flag.setAttribute('aria-hidden', 'true');
         name.append(flag, document.createTextNode(countryLabel(country)));
         const count = document.createElement('b');
-        count.textContent = Number(item.reports).toLocaleString('en-KE') + ' ' + (Number(item.reports) === 1 ? 'report' : 'reports');
+        count.textContent = Number(item.reports).toLocaleString('en-KE') + ' ' +
+          (Number(item.reports) === 1 ? 'report' : 'reports');
         const arrow = document.createElement('span');
         arrow.className = 'scam-country-arrow';
         arrow.textContent = '›';

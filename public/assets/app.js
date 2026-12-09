@@ -31,11 +31,11 @@
     const amount=dealForm.elements.amount,currency=dealForm.elements.currency,preview=document.getElementById('feePreview');
     const refreshFee=()=>{
       const principal=Math.round((Number.parseFloat(amount.value)||0)*100),code=currency.value;
-      const fee=code==='KES'?Math.round((Math.min(principal,1000000)*0.03+Math.max(0,Math.min(principal-1000000,9000000))*0.02+Math.max(0,principal-10000000)*0.01)/100)*100:Math.round(Math.min(principal,10000)*0.025+Math.max(0,Math.min(principal-10000,90000))*0.015+Math.max(0,principal-100000)*0.01);
-      const fmt=n=>new Intl.NumberFormat('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
+      const fee=code==='KES'?Math.round((Math.min(principal,1000000)*0.03+Math.max(0,Math.min(principal-1000000,9000000))*0.02+Math.max(0,principal-10000000)*0.01)/100)*100:code==='USDT'?Math.round(Math.min(principal,10000)*0.025+Math.max(0,Math.min(principal-10000,90000))*0.015+Math.max(0,principal-100000)*0.01):0;
+      const fmt=n=>new Intl.NumberFormat('en-KE',{minimumFractionDigits:code==='KES'?0:2,maximumFractionDigits:2}).format(n/100);
       preview.textContent=`Estimated fee: ${code} ${fmt(fee)} · Total due: ${code} ${fmt(principal+fee)}`;
     };
-    amount.addEventListener('input',refreshFee);currency.addEventListener('change',refreshFee);refreshFee();
+    amount.addEventListener('input',refreshFee);amount.addEventListener('change',refreshFee);currency.addEventListener('input',refreshFee);currency.addEventListener('change',refreshFee);refreshFee();
   }
   document.querySelectorAll('.filter-chip').forEach(btn=>btn.addEventListener('click',()=>{
     const siblings=[...btn.parentElement.querySelectorAll('.filter-chip')];
