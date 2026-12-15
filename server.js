@@ -317,12 +317,12 @@ app.get('/', async(req,res)=>{if(!req.session.user){const html=fs.readFileSync(p
 app.get('/signin',(req,res)=>{
   const notice=req.query.message?'<div class="notice">'+escapeHtml(req.query.message)+'</div>':'';
   const content=notice+'<section class="auth-card"><span class="eyebrow">WELCOME BACK</span><h1>Sign in to XWADDA</h1><p>Your account and deal history are private to you.</p><form method="post" action="/auth/login" class="auth-form"><input type="hidden" name="csrf" value="'+escapeHtml(res.locals.csrf)+'"><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button class="button primary full">Sign in</button></form>'+googleSignInMarkup(res.locals.csrf)+'<p class="auth-switch">New to XWADDA? <a href="/signup">Create an account</a></p></section>';
-  res.send(render('Sign in',content,req));
+  res.send(render('Sign in',content,req).replace('</head>','<meta name="description" content="Sign in to your Xwadda account to access your escrow deals and transaction updates."><link rel="canonical" href="https://xwadda.site/signin"></head>'));
 });
 app.get('/signup',(req,res)=>{
   const notice=req.query.message?'<div class="notice">'+escapeHtml(req.query.message)+'</div>':'';
   const content=notice+'<section class="auth-card"><span class="eyebrow">GET STARTED</span><h1>Create your account</h1><p>One account to create shared rooms and join deals.</p><form method="post" action="/auth/register" class="auth-form"><input type="hidden" name="csrf" value="'+escapeHtml(res.locals.csrf)+'"><label>Your name<input name="name" autocomplete="name" required minlength="2" maxlength="120"></label><label>Email<input type="email" name="email" autocomplete="email" required></label><label>Password<input type="password" name="password" autocomplete="new-password" minlength="6" required><small>At least 6 characters.</small></label><button class="button primary full">Create account</button></form>'+googleSignInMarkup(res.locals.csrf)+'<p class="auth-switch">Already registered? <a href="/signin">Sign in</a></p></section>';
-  res.send(render('Create account',content,req));
+  res.send(render('Create account',content,req).replace('</head>','<meta name="description" content="Create a Xwadda account to start an escrow deal, invite participants, and track payment and delivery updates."><link rel="canonical" href="https://xwadda.site/signup"></head>'));
 });
 app.get('/account',(req,res)=>res.redirect('/signin'));
 app.get('/wallet',signedIn,async(req,res)=>{
